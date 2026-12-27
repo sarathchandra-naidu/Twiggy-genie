@@ -51,6 +51,8 @@ api("/api/cart","GET",True)(lambda b,u:core.cart(u).model_dump())
 @mcp.custom_route("/",methods=["GET"])
 async def home(req): return FileResponse("static/index.html")
 
+if os.getenv("DEMO_PASSWORD") and not core.db.execute("select 1 from users where email='demo@twiggy.test'").fetchone():
+    core.create_user({"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500},"demo@twiggy.test",os.environ["DEMO_PASSWORD"]) 
 inner=mcp.streamable_http_app()
 async def app(scope,receive,send):
     if scope["type"]=="http" and scope["path"].rstrip("/")=="/mcp":
